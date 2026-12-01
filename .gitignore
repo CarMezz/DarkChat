@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+# создаётся install.bat на машине пользователя
+run.bat
+run-debug.bat
+# данные пользователя (обычно лежат в %APPDATA%\DarkChat, но на всякий случай)
+config.json
+usage.json
+chats/
+images/
+*.tmp
