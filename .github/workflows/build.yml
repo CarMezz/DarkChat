@@ -6,10 +6,10 @@ on:
     tags: ['v*']
   pull_request:
     branches: [main, master]
-  workflow_dispatch:   # кнопка "Run workflow" вручную
+  workflow_dispatch:
 
 permissions:
-  contents: write      # нужно для создания Release
+  contents: write
 
 jobs:
   build:
@@ -24,17 +24,14 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-          cache: 'pip'
 
       - name: Install dependencies
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
           pip install customtkinter requests mcp pystray pillow pyinstaller
-          # если нужны голосовые — раскомментируй (exe вырастет до ~400-600 МБ):
-          # pip install faster-whisper
 
-      - name: Sanity check (синтаксис всех .py)
+      - name: Sanity check (syntax)
         shell: pwsh
         run: |
           python -m compileall -q darkchat.py tg_bot.py mcp_client.py stt.py local_tools.py vault.py tokens.py themes.py tray.py
@@ -64,17 +61,17 @@ jobs:
         run: |
           Get-Item dist\DarkChat.exe | Format-List Name, Length
 
-      - name: Upload artifact (каждый билд)
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
           name: DarkChat-${{ github.sha }}
           path: dist/DarkChat.exe
           retention-days: 14
 
-      - name: Create Release (только по тегу v*)
+      - name: Create Release (tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: dist/DarkChat.exe
           generate_release_notes: true
-          draft: true   # проверь и опубликуй вручную
+          draft: true
