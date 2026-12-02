@@ -29,7 +29,6 @@ jobs:
         shell: pwsh
         run: |
           python -m pip install --upgrade pip
-          # Установка mcp[cli] добавляет typer, который нужен PyInstaller для анализа mcp
           pip install customtkinter requests "mcp[cli]" pystray pillow pyinstaller
 
       - name: Sanity check (syntax)
@@ -44,7 +43,7 @@ jobs:
             python themes.py
           }
 
-      - name: Build exe
+      - name: Build portable exe
         shell: pwsh
         run: |
           pyinstaller `
@@ -58,22 +57,38 @@ jobs:
             --hidden-import local_tools `
             darkchat.py
 
-      - name: Show result
+      - name: Install Inno Setup
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+
+      - name: Build Installer (Setup.exe)
+        shell: pwsh
+        run: |
+          # Запускаем компилятор Inno Setup
+          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
+
+      - name: Show results
         shell: pwsh
         run: |
           Get-Item dist\DarkChat.exe | Format-List Name, Length
+          Get-Item dist\DarkChat-Setup-*.exe | Format-List Name, Length
 
-      - name: Upload artifact
+      - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: DarkChat-${{ github.sha }}
-          path: dist/DarkChat.exe
+          name: DarkChat-Release
+          path: |
+            dist/DarkChat.exe
+            dist/DarkChat-Setup-*.exe
           retention-days: 14
 
       - name: Create Release (tag v*)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/DarkChat.exe
+          files: |
+            dist/DarkChat.exe
+            dist/DarkChat-Setup-*.exe
           generate_release_notes: true
           draft: true
